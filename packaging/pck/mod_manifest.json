@@ -1,0 +1,12 @@
+{
+  "id": "AutoBattler",
+  "pck_name": "AutoBattler",
+  "name": "Auto Battler",
+  "version": "0.1.0",
+  "author": "kano",
+  "description": "Prototype auto-battler mod for Slay the Spire 2 with runtime probing for native auto-play hooks.",
+  "dependencies": [],
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": true
+}

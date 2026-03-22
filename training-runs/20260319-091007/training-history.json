@@ -1,0 +1,26 @@
+﻿[
+    {
+        "Iteration":  0,
+        "Score":  -656,
+        "Changes":  [
+                        "baseline"
+                    ]
+    },
+    {
+        "Iteration":  1,
+        "Score":  -176,
+        "Changes":  [
+                        "PotionEmergencyThreshold: 120 -\u003e 100",
+                        "PotionEmergencyThreshold: 100 -\u003e 110",
+                        "PotionDrawPerCard: 35 -\u003e 25",
+                        "BaseBlockScore: 220 -\u003e 280"
+                    ]
+    },
+    {
+        "Iteration":  2,
+        "Score":  -176,
+        "Changes":  [
+                        "carry-forward"
+                    ]
+    }
+]

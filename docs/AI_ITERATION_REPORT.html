@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>AutoBattler AI Iteration Report</title>
+  <style>
+    :root {
+      --bg: #0f141c;
+      --panel: #151c25;
+      --panel-soft: #1c2430;
+      --text: #f3ead4;
+      --muted: #b6ab93;
+      --accent: #d9b86a;
+      --good: #7ed36a;
+      --warn: #f3b35c;
+      --danger: #ea6d67;
+      --line: #4b5766;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px;
+      font-family: "Segoe UI", Georgia, serif;
+      background: linear-gradient(180deg, #111722 0%, #0b1017 100%);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      padding: 28px 32px 36px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    h1, h2, h3 { margin: 0; }
+    h1 {
+      font-size: 34px;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 22px;
+      color: var(--accent);
+      margin: 28px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h3 {
+      font-size: 18px;
+      color: var(--good);
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin: 8px 0;
+      line-height: 1.45;
+    }
+
+    .muted { color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--panel-soft);
+      border: 1px solid var(--accent);
+      margin-right: 10px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: var(--panel-soft);
+      color: var(--accent);
+    }
+
+    .good { color: var(--good); }
+    .warn { color: var(--warn); }
+    .danger { color: var(--danger); }
+
+    ul {
+      margin: 10px 0 0 18px;
+      padding: 0;
+    }
+
+    li {
+      margin: 6px 0;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>AutoBattler AI Iteration Report</h1>
+    <p class="muted">Projet: AutoBattler pour Slay the Spire 2. Ce document sert de journal de versions IA et de suivi des performances observées en combat.</p>
+
+    <div>
+      <span class="badge">IA active: Astra v0.8</span>
+      <span class="badge">Derniere mise a jour: 19 mars 2026</span>
+      <span class="badge">Statut: Prototype jouable</span>
+    </div>
+
+    <section>
+      <h2>Etat Courant</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Ce qui marche</h3>
+          <ul>
+            <li>Auto-play runtime stable avec vrai <code>PlayerChoiceContext</code>.</li>
+            <li>Detection de combat, round, main et fin de tour automatique.</li>
+            <li>Choix de cible avec priorite au lethal et au danger.</li>
+            <li>Lecture des descriptions de cartes, des variables dynamiques et des powers actifs.</li>
+            <li>Affichage en temps reel du score par carte directement sur la main.</li>
+            <li>Fenetre debug avec journal des deductions et raisons de choix.</li>
+            <li>Chargement des poids IA depuis un fichier <code>AstraPolicy.json</code>.</li>
+            <li>Export des choix dans un traceur <code>AstraDecisionTrace.jsonl</code> pour le futur training.</li>
+            <li>Usage conservateur des potions: urgence, lethal opportun et debloquage des tours morts.</li>
+            <li>Trace enrichie avant/apres action: etat du joueur, menace, taille de main, potions remplies et resultat reel.</li>
+            <li>Scripts offline valides pour resumer les traces et muter automatiquement la policy sur des runs d'entrainement.</li>
+            <li>Chaque session de collecte ecrit maintenant dans son propre fichier de trace versionne, ce qui evite de melanger les anciennes traces cassees avec les nouvelles.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Logique actuelle</h3>
+          <ul>
+            <li>Evaluation de la mitigation immediate: lethal, weak, stun, block direct et block indirect via powers.</li>
+            <li>Evaluation de la value offensive: degats, vulnerable, poison et pioche.</li>
+            <li>Evaluation du setup: powers de scaling, ressources, synergies simples d'attaque.</li>
+            <li>Chaque carte garde maintenant un resume lisible des bonus et penalites qui construisent son score.</li>
+            <li>Les scores ne sont plus figes dans le code: les heuristiques numeriques sont maintenant retunables sans recompiler.</li>
+            <li>Les potions sont volontairement geres de facon prudente: l'IA evite de les gaspiller tant que la main couvre deja le tour.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Points a surveiller</h3>
+          <ul>
+            <li>Multi-hit et cartes a sequence complexe.</li>
+            <li>Cartes de combo specifique de personnage.</li>
+            <li>Powers avec wording conditionnel tres contextuel.</li>
+            <li>Mesure plus precise des degats evites par debuffs.</li>
+            <li>Calibrage visuel des badges de score sur certains personnages ou cartes transformees.</li>
+            <li>Automatisation complete du cycle seed -> simulation -> score global -> mutation des poids.</li>
+            <li>Generaliser le ciblage automatique des potions a effet cible les plus exotiques.</li>
+            <li>Construire le premier trainer offline qui compare plusieurs policies sur les memes seeds.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Historique Des Iterations</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Iteration</th>
+            <th>Nom IA</th>
+            <th>Objectif</th>
+            <th>Changements IA</th>
+            <th>Observation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>v0.1</td>
+            <td>Astra v0.1</td>
+            <td>Debloquer l'auto-play technique</td>
+            <td>
+              Detection de play phase, lecture de la main, appel a <code>CardCmd.AutoPlay</code>,
+              creation d'un vrai <code>BlockingPlayerChoiceContext</code>.
+            </td>
+            <td class="good">Le mod arrive a jouer des cartes et terminer le tour.</td>
+          </tr>
+          <tr>
+            <td>v0.2</td>
+            <td>Astra v0.2</td>
+            <td>Passer d'un auto-play brut a une premiere decision</td>
+            <td>
+              Priorite aux powers, blocage simple, choix de cible par menace,
+              bonus de score sur le lethal immediat.
+            </td>
+            <td class="warn">Jouable, mais encore trop naif sur les debuffs et les synergies de powers.</td>
+          </tr>
+          <tr>
+            <td>v0.3</td>
+            <td>Astra v0.3</td>
+            <td>Raisonner sur l'impact reel du tour</td>
+            <td>
+              Lecture du texte des cartes, des <code>DynamicVars</code>, des powers du joueur et des ennemis.
+              Score base sur mitigation immediate, weak, vulnerable, poison, block declenche par powers et value de setup.
+            </td>
+            <td class="good">Base beaucoup plus intelligente pour comparer attaque, defense et debuff.</td>
+          </tr>
+          <tr>
+            <td>v0.4</td>
+            <td>Astra v0.4</td>
+            <td>Rendre l'IA observable et plus robuste</td>
+            <td>
+              Protection de l'analyse carte par carte, getters refleches rendus plus tolerants,
+              journal de debug en jeu, affichage du score sur les cartes en main et detail des raisons pour chaque choix.
+            </td>
+            <td class="good">Iteration de debug: beaucoup plus simple de comprendre pourquoi l'IA choisit ou refuse une carte, et une carte problematique ne doit plus casser tout le tour.</td>
+          </tr>
+          <tr>
+            <td>v0.5</td>
+            <td>Astra v0.5</td>
+            <td>Poser la base d'un vrai training</td>
+            <td>
+              Externalisation de tous les poids principaux dans <code>AstraPolicy.json</code>,
+              chargement runtime de la policy, et export JSONL des choix pour pouvoir comparer plusieurs versions sur les memes seeds.
+            </td>
+            <td class="good">La logique devient enfin pilotable et entrainable hors code, ce qui ouvre la voie a un vrai cycle d'amelioration automatique.</td>
+          </tr>
+          <tr>
+            <td>v0.6</td>
+            <td>Astra v0.6</td>
+            <td>Completer le tour auto avec les consommables</td>
+            <td>
+              Fin de tour demandee des que le plan est vide ou qu'une action a ete jouee,
+              premiere couche de logique de potions en fonction de l'urgence, du lethal possible, du tour mort et de la rarete.
+              Ajout de traces debug sur les potions consommees ou conservees.
+            </td>
+            <td class="good">L'auto battler se comporte plus comme un vrai pilote de combat complet, tout en restant volontairement conservateur sur les potions rares.</td>
+          </tr>
+          <tr>
+            <td>v0.7</td>
+            <td>Astra v0.7</td>
+            <td>Poser la base exploitable pour le learning</td>
+            <td>
+              Les traces JSONL enregistrent maintenant l'etat avant et apres chaque carte ou potion,
+              toutes les cartes candidates de la main avec leurs features principales, et un resume du resultat reel.
+              Le scan de potions ignore aussi les emplacements fantomes sans vrai modele.
+            </td>
+            <td class="good">On a enfin un dataset utile pour mesurer si une decision etait vraiment bonne, au lieu de ne garder qu'un score theorique.</td>
+          </tr>
+          <tr>
+            <td>v0.8</td>
+            <td>Astra v0.8</td>
+            <td>Isoler proprement les donnees de training</td>
+            <td>
+              Les traces sont maintenant separees par session dans <code>mod_configs/AutoBattler/traces</code>, avec un pointeur vers la derniere collecte.
+              Les scripts de resume et de training consomment automatiquement la derniere session plutot qu'un vieux fichier aggregate.
+            </td>
+            <td class="good">Le prochain batch de combats produira enfin un dataset propre, date et versionne pour entrainer Astra serieusement.</td>
+          </tr>
+          <tr>
+            <td>v0.8+</td>
+            <td>Astra v0.8 Codex</td>
+            <td>Enrichir le scoring avec une base de connaissance locale</td>
+            <td>
+              Astra sait maintenant charger localement un sous-ensemble de <code>spire-codex</code> s'il trouve
+              <code>cards.json</code>, <code>powers.json</code>, <code>monsters.json</code>, <code>potions.json</code> et <code>relics.json</code>
+              dans un dossier <code>codex-data</code> ou dans un checkout local du repo.
+            </td>
+            <td class="good">Cette couche permet d'arreter de deduire trop d'effets uniquement par mots-clés runtime et ouvre la voie a un scoring plus fiable des cartes et powers complexes.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Workflow Learning Valide</h2>
+      <ul>
+        <li><code>Summarize-AstraDecisionTrace.ps1</code> lit par defaut la derniere session de traces et donne un resume par type d'action et par carte choisie.</li>
+        <li><code>Train-AstraPolicy.ps1</code> prend une policy de base, mute les poids, note les candidates sur le dataset collecte et sort la meilleure policy.</li>
+        <li>Premier dry-run valide le pipeline de bout en bout et produit une policy candidate avec un score objectif meilleur que la baseline.</li>
+        <li>Le dataset actuel reste encore pauvre: beaucoup d'entrees anciennes ne montrent pas de delta reel, donc il faut maintenant regenerer des traces fraiches avec la version actuelle d'Astra.</li>
+        <li>Si un checkout local de <code>spire-codex</code> est present, Astra peut enrichir ses heuristiques sans nouvelle recompilation.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Source Des Donnees IA</h2>
+      <p>La base de verite ne vient pas d'une liste externe fragile. L'IA s'appuie sur les donnees du jeu lui-meme:</p>
+      <ul>
+        <li><strong>Fichiers du jeu:</strong> <code>sts2.dll</code> expose <code>MegaCrit.Sts2.GameInfo.Objects.CardInfo</code>, avec nom, type, cout, texte et base damage.</li>
+        <li><strong>Runtime combat:</strong> <code>CardModel</code> expose <code>Description</code>, <code>DynamicVars</code>, <code>TargetType</code>, <code>GainsBlock</code>, <code>IsPlayable</code> et les couts reels.</li>
+        <li><strong>Etat des creatures:</strong> HP, block, powers et menace enemy sont lus en temps reel pour evaluer l'impact net d'une carte.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Protocole De Test Recommande</h2>
+      <ul>
+        <li>Combat avec un ennemi lethal possible tour 1: verifier que l'IA tue avant de bloquer.</li>
+        <li>Combat avec gros degats annonces: verifier que l'IA prefere weak / block si le lethal n'est pas atteignable.</li>
+        <li>Main avec power de setup + menace immediate: verifier que l'IA ne greed pas un power si elle risque de mourir.</li>
+        <li>Combat multi-ennemis: verifier la priorite sur la cible la plus dangereuse ou la plus finissable.</li>
+        <li>Tour sans carte playable: verifier qu'une potion d'energie, de pioche ou de mitigation peut debloquer le tour ou sauver des PV.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Prochaine Iteration Suggeree</h2>
+      <ul>
+        <li>Mesure plus fine des effets de powers et relics specifiques par personnage.</li>
+        <li>Detection des cartes de combo a garder pour la sequence du tour.</li>
+        <li>Evaluation prospective des degats du tour suivant, pas seulement du tour courant.</li>
+        <li>Ajout de champs de resultat apres tests videos: winrate local, PV perdus, erreurs visibles, combats remarquables.</li>
+        <li>Exploration d'un vrai replay de decision avec timeline par etape pour comparer deux versions d'Astra sur la meme seed.</li>
+        <li>Ajouter un runner batch qui lance les memes seeds a plusieurs policies et promeut la meilleure automatiquement.</li>
+        <li>Nettoyer ou versionner les traces JSONL pour separer les anciennes traces cassees des nouvelles traces exploitables.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
